@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 
+export const CATEGORIES = ['General', 'Technology', 'Lifestyle', 'Tutorial', 'News'];
+
 const PostSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -14,6 +16,12 @@ const PostSchema = new mongoose.Schema({
   body: {
     type: String,
     required: true,
+  },
+  category: {
+    type: String,
+    required: true,
+    enum: CATEGORIES,
+    default: 'General',
   },
   createDate: {
     type: Date,
