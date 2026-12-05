@@ -96,3 +96,12 @@
   background-color: #d32f2f;
   color: white;
 }
+
+.post-detail-category {
+  background-color: #e8f4fd;
+  color: #1565c0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+}

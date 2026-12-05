@@ -9,12 +9,12 @@ const CreatePost = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const handleSubmit = async (title, body) => {
+  const handleSubmit = async (title, body, category) => {
     try {
       setError(null);
       setLoading(true);
 
-      const newPost = await createPost(title, body);
+      const newPost = await createPost(title, body, category);
 
       // Navigate to the new post
       navigate(`/posts/${newPost._id}`);

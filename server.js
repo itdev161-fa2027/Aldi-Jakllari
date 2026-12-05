@@ -2,14 +2,12 @@ import express from 'express';
 import connectDatabase from './config/db.js';
 import { check, validationResult } from 'express-validator';
 import User from './models/User.js';
-import Post from './models/Post.js';
+import Post, { CATEGORIES } from './models/Post.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import auth from './middleware/auth.js';
 import cors from 'cors';
-
-
 
 // Load environment variables
 dotenv.config();
@@ -26,14 +24,16 @@ app.use(cors());
 // Configure Middleware
 app.use(express.json());
 
+const escapeRegex = (text = '') => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // API endpoints
 app.get('/', (req, res) =>
     res.send('http get request sent to root api endpoint')
 );
 
 /**
- * @route   POST api/users
- * @desc    Register user
+- @route   POST api/users
+- @desc    Register user
  */
 app.post('/api/users', [
     check('name', 'Name is required').not().isEmpty(),
@@ -100,8 +100,8 @@ app.post('/api/users', [
 );
 
 /**
- * @route   POST api/auth
- * @desc    Login user
+- @route   POST api/auth
+- @desc    Login user
  */
 app.post('/api/auth', [
     check('email', 'Please include a valid email').isEmail(),
@@ -161,12 +161,24 @@ app.post('/api/auth', [
 );
 
 /**
- * @route   GET api/posts
- * @desc    Get all posts
+- @route   GET api/posts
+- @desc    Get all posts (optional ?category= and ?search=)
  */
 app.get('/api/posts', async (req, res) => {
   try {
-    const posts = await Post.find()
+    const query = {};
+    const { category, search } = req.query;
+
+    if (category && category !== 'All') {
+      query.category = category;
+    }
+
+    if (search && search.trim() !== '') {
+      const safeRegex = new RegExp(escapeRegex(search.trim()), 'i');
+      query.$or = [{ title: safeRegex }, { body: safeRegex }];
+    }
+
+    const posts = await Post.find(query)
       .populate('user', 'name')
       .sort({ createDate: -1 });
 
@@ -178,8 +190,8 @@ app.get('/api/posts', async (req, res) => {
 });
 
 /**
- * @route   GET api/posts/:id
- * @desc    Get single post
+- @route   GET api/posts/:id
+- @desc    Get single post
  */
 app.get('/api/posts/:id', async (req, res) => {
   try {
@@ -200,8 +212,8 @@ app.get('/api/posts/:id', async (req, res) => {
 });
 
 /**
- * @route   POST api/posts
- * @desc    Create a post
+- @route   POST api/posts
+- @desc    Create a post
  */
 app.post(
   '/api/posts',
@@ -209,6 +221,7 @@ app.post(
     auth,
     check('title', 'Title is required').not().isEmpty(),
     check('body', 'Body is required').not().isEmpty(),
+    check('category', `Category must be one of: ${CATEGORIES.join(', ')}`).isIn(CATEGORIES),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -217,12 +230,13 @@ app.post(
     }
 
     try {
-      const { title, body } = req.body;
+      const { title, body, category } = req.body;
 
       const newPost = new Post({
         user: req.user.id,
         title,
         body,
+        category,
       });
 
       const post = await newPost.save();
@@ -237,8 +251,8 @@ app.post(
 );
 
 /**
- * @route   PUT api/posts/:id
- * @desc    Update a post
+- @route   PUT api/posts/:id
+- @desc    Update a post
  */
 app.put(
   '/api/posts/:id',
@@ -246,6 +260,7 @@ app.put(
     auth,
     check('title', 'Title is required').not().isEmpty(),
     check('body', 'Body is required').not().isEmpty(),
+    check('category', `Category must be one of: ${CATEGORIES.join(', ')}`).isIn(CATEGORIES),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -254,7 +269,7 @@ app.put(
     }
 
     try {
-      const { title, body } = req.body;
+      const { title, body, category } = req.body;
 
       const post = await Post.findById(req.params.id);
 
@@ -268,6 +283,7 @@ app.put(
 
       post.title = title;
       post.body = body;
+      post.category = category;
 
       await post.save();
       await post.populate('user', 'name');
@@ -284,8 +300,8 @@ app.put(
 );
 
 /**
- * @route   DELETE api/posts/:id
- * @desc    Delete a post
+- @route   DELETE api/posts/:id
+- @desc    Delete a post
  */
 app.delete('/api/posts/:id', auth, async (req, res) => {
   try {

@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import './PostForm.css';
 
+const CATEGORIES = ['General', 'Technology', 'Lifestyle', 'Tutorial', 'News'];
+
 const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
   const [formData, setFormData] = useState({
     title: initialData?.title || '',
     body: initialData?.body || '',
+    category: initialData?.category || 'General',
   });
   const [errors, setErrors] = useState({});
 
-  const { title, body } = formData;
+  const { title, body, category } = formData;
 
   const onChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -32,6 +35,10 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
       newErrors.body = 'Body must be at least 10 characters';
     }
 
+    if (!category || !CATEGORIES.includes(category)) {
+      newErrors.category = 'Please select a valid category';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -41,7 +48,7 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
     if (!validateForm()) {
       return;
     }
-    await onSubmit(title.trim(), body.trim());
+    await onSubmit(title.trim(), body.trim(), category);
   };
 
   return (
@@ -62,6 +69,25 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
             disabled={loading}
           />
           {errors.title && <span className="field-error">{errors.title}</span>}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="category">Category</label>
+          <select
+            id="category"
+            name="category"
+            value={category}
+            onChange={onChange}
+            className={errors.category ? 'input-error' : ''}
+            disabled={loading}
+          >
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+          {errors.category && <span className="field-error">{errors.category}</span>}
         </div>
 
         <div className="form-group">

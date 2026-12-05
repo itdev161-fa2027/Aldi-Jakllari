@@ -40,12 +40,12 @@ const EditPost = () => {
     fetchPost();
   }, [id, user]);
 
-  const handleSubmit = async (title, body) => {
+  const handleSubmit = async (title, body, category) => {
     try {
       setError(null);
       setSubmitting(true);
 
-      await updatePost(id, title, body);
+      await updatePost(id, title, body, category);
 
       // Navigate to the updated post
       navigate(`/posts/${id}`);
