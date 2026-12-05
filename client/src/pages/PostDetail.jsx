@@ -91,6 +91,9 @@ const PostDetail = () => {
       <article className="post-detail">
         <h1>{post.title}</h1>
         <div className="post-detail-meta">
+          <span className="post-detail-category">
+            {post.category || 'General'}
+          </span>
           <span className="post-detail-author">
             By {post.user?.name || 'Unknown'}
           </span>
