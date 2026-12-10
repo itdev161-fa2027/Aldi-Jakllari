@@ -53,3 +53,34 @@ What I will test:
 Tools: Gemini
 What I used them for: Discussed enhancement options (Path A vs. Path B) and structured the Milestone 1 project plan, testing checklists, and task schedule.
 How I checked the result: Reviewed every requirement against the Final Project instructions and Milestone 1 rubric to ensure all required sections, fields, file paths, and test cases match my existing codebase structure.
+
+## Milestone 2: Progress
+
+Task status:
+
+1. Update the Post Mongoose model (`models/Post.js`) to add the category field with enum validation and default value - done
+2. Update `server.js` validation on POST /api/posts and PUT /api/posts/:id to validate category, and update GET /api/posts to support both category and escaped $regex search query parameters - done
+3. Test all updated API endpoints with valid, invalid, and special-character queries - done
+4. Update `client/src/services/api.js` (`getPosts`, `createPost`, `updatePost`) to pass category and search parameters - done
+5. Update `PostForm.jsx`, `PostCard.jsx`, `PostDetail.jsx`, `CreatePost.jsx`, and `EditPost.jsx` (and their CSS files) to support selecting, saving, and displaying post categories - done
+6. Create `SearchBar.jsx` and `SearchBar.css`, and integrate debounced search and category filtering into `Home.jsx` and `Home.css` - done
+7. Complete Milestone 2 progress update in `project-plan.md` and push to GitHub - done
+8. Run full end-to-end testing (new features + Activities 1–9 regression tests), fill in Final Test Results in `project-plan.md`, update `README.md`, record the 1–3 minute demo video, and merge `final-project` into `main` - not started
+
+What works now:
+- Category schema field and enum validation on the `Post` model ("Add category field with enum validation to Post model")
+- Category validation on post create/update routes and category + escaped regex search filtering on `GET /api/posts` ("Add category validation and category/search filtering to post routes")
+- API client support for `category` and `search` query parameters and category payloads ("Update API service to support category and search parameters")
+- Category dropdowns, category badges, debounced search bar, and category filter buttons across the React frontend ("Add category UI, search bar, and category pass-through on create/edit pages")
+
+Changes to the plan: Exported `CATEGORIES` from `models/Post.js` so allowed categories stay consistent across the backend and frontend, and updated `CreatePost.jsx` and `EditPost.jsx` to pass `category` from `PostForm` through to the API service.
+
+Problems: Initially, creating or editing a post saved every post as `General` even when another category was selected in `PostForm`. Tracing the data flow showed `CreatePost.jsx` and `EditPost.jsx` were only accepting `(title, body)` in `handleSubmit` instead of `(title, body, category)`. Updating both handlers resolved the issue.
+
+Remaining work: Run full end-to-end regression testing across all features, record the results in `Final Test Results` in `project-plan.md`, update `README.md` with setup instructions and the new features, record the 1–3 minute demo video, and merge `final-project` into `main`.
+
+## AI Usage
+
+Tools: Gemini
+What I used them for: Checked my code and debugged prop passing between `PostForm` and the create/edit pages.
+How I checked the result: Tested creating, editing, filtering, and searching posts across all categories in the browser before committing.
